@@ -1,0 +1,222 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - GlobeWallet{% endblock %}
+
+{% block content %}
+{% with current=request.resolver_match.url_name %}
+<div class="max-w-md mx-auto px-4 pt-6 pb-24 space-y-6">
+  <!-- Top bar -->
+  <div class="flex items-center justify-between">
+    <div class="flex items-center space-x-2">
+      <span class="text-sm font-semibold tracking-tight text-slate-100">GlobeWallet</span>
+    </div>
+    <a href="{% url 'profile' %}" class="inline-flex h-9 w-9 items-center justify-center rounded-full bg-slate-800 border border-slate-700 shadow-sm hover:bg-slate-700 transition">
+      <span class="h-7 w-7 rounded-full bg-gradient-to-br from-slate-500 to-slate-300 text-[11px] flex items-center justify-center font-semibold text-slate-900">
+        {{ request.user.username|first|upper }}
+      </span>
+    </a>
+  </div>
+
+  <!-- Live rate -->
+  <div class="rounded-2xl bg-slate-800 px-4 py-3 border border-slate-700 flex items-center justify-between">
+    <div>
+      <p class="text-[11px] uppercase tracking-wide text-slate-400">USD → INR</p>
+      {% if exchange_rate %}
+        <p class="text-xl font-semibold text-slate-50">₹{{ exchange_rate|floatformat:4 }}</p>
+        <p class="text-[11px] text-slate-500">Live market rate • {{ today }}</p>
+      {% else %}
+        <p class="text-sm font-medium text-slate-300">Live rate unavailable</p>
+        <p class="text-[11px] text-slate-500">Please try again later</p>
+      {% endif %}
+    </div>
+    <div class="h-10 w-10 rounded-full bg-emerald-500/10 border border-emerald-500/40 flex items-center justify-center">
+      <span class="h-5 w-5 rounded-full bg-emerald-400/80 shadow-[0_0_18px_rgba(16,185,129,0.8)]"></span>
+    </div>
+  </div>
+
+  <!-- Wallet card -->
+  <div class="rounded-2xl bg-slate-800 px-5 py-6 border border-slate-700 shadow-xl shadow-slate-900/80">
+    <div class="flex items-center justify-between mb-4">
+      <div>
+        <p class="text-xs uppercase tracking-wide text-slate-400">Wallet</p>
+        <p class="text-[11px] text-slate-500">Multi-currency travel balance</p>
+      </div>
+      <span class="rounded-full bg-slate-900/70 border border-slate-700 px-2 py-1 text-[10px] text-slate-300">
+        Secure • KYC verified
+      </span>
+    </div>
+    <div class="space-y-3 mb-5">
+      <div>
+        <p class="text-[11px] text-slate-400">USD balance</p>
+        <p class="text-2xl font-semibold text-slate-50">${{ wallet.balance_usd|floatformat:2 }}</p>
+      </div>
+      <div>
+        <p class="text-[11px] text-slate-400">INR balance</p>
+        <p class="text-xl font-semibold text-emerald-400">₹{{ wallet.balance_inr|floatformat:2 }}</p>
+      </div>
+    </div>
+    <div class="space-y-2">
+      <a href="{% url 'add_funds' %}" class="inline-flex w-full items-center justify-center rounded-xl bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-slate-900 shadow-lg shadow-emerald-500/40 hover:bg-emerald-400 transition transform hover:-translate-y-0.5">
+        + Add Money
+      </a>
+      <a href="{% url 'nfc_add_money' %}" class="inline-flex w-full items-center justify-center rounded-xl border border-slate-700 bg-slate-900 px-4 py-2 text-xs font-semibold text-slate-100 hover:bg-slate-800 transition">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path d="M12 2L2 7l10 5 10-5-10-5z" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M2 17l10 5 10-5M2 12l10 5 10-5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Add Money via NFC
+        <span class="ml-2 text-[10px] text-emerald-400">Demo</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Quick actions -->
+  <div>
+    <p class="text-xs font-medium text-slate-400 mb-3">Quick actions</p>
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="quick-actions-grid">
+      <a href="{% url 'scan' %}" class="group rounded-xl bg-slate-800 border border-slate-700 px-3 py-3 flex flex-col items-center justify-center text-center text-xs text-slate-200 hover:border-emerald-500 hover:bg-slate-800/90 transition transform hover:-translate-y-0.5 hover:shadow-lg hover:shadow-emerald-500/20">
+        <div class="mb-2 inline-flex h-9 w-9 items-center justify-center rounded-full bg-slate-900 border border-slate-700 group-hover:border-emerald-500">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <rect x="4" y="4" width="6" height="6" rx="1.5" />
+            <rect x="14" y="4" width="6" height="6" rx="1.5" />
+            <rect x="4" y="14" width="6" height="6" rx="1.5" />
+            <path d="M14 16h6M17 14v6" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <span class="font-medium text-[11px]">Scan QR</span>
+        <span class="text-[10px] text-slate-400 mt-0.5">Pay by scanning</span>
+      </a>
+
+      <a href="{% url 'contacts' %}" class="group rounded-xl bg-slate-800 border border-slate-700 px-3 py-3 flex flex-col items-center justify-center text-center text-xs text-slate-200 hover:border-emerald-500 hover:bg-slate-800/90 transition transform hover:-translate-y-0.5 hover:shadow-lg hover:shadow-emerald-500/20">
+        <div class="mb-2 inline-flex h-9 w-9 items-center justify-center rounded-full bg-slate-900 border border-slate-700 group-hover:border-emerald-500">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path d="M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" stroke-width="1.5"/>
+            <path d="M16 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" stroke-width="1.5"/>
+            <path d="M3 20c0-2.21 1.79-4 4-4h2" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="M13 16h3c2.21 0 4 1.79 4 4" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <span class="font-medium text-[11px]">Pay Contacts</span>
+        <span class="text-[10px] text-slate-400 mt-0.5">Send money</span>
+      </a>
+
+      <a href="{% url 'bank_transfer' %}" class="group rounded-xl bg-slate-800 border border-slate-700 px-3 py-3 flex flex-col items-center justify-center text-center text-xs text-slate-200 hover:border-emerald-500 hover:bg-slate-800/90 transition transform hover:-translate-y-0.5 hover:shadow-lg hover:shadow-emerald-500/20">
+        <div class="mb-2 inline-flex h-9 w-9 items-center justify-center rounded-full bg-slate-900 border border-slate-700 group-hover:border-emerald-500">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path d="M4 10L12 4l8 6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M5 20h14" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="M6 10v7M12 10v7M18 10v7" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <span class="font-medium text-[11px]">Bank Transfer</span>
+        <span class="text-[10px] text-slate-400 mt-0.5">Transfer to bank</span>
+      </a>
+
+      <!-- NFC Pay - always visible; on tap check support and navigate or show message -->
+      <a href="#" id="nfc-pay-action" class="group rounded-xl bg-slate-800 border border-slate-700 px-3 py-3 flex flex-col items-center justify-center text-center text-xs text-slate-200 hover:border-emerald-500 hover:bg-slate-800/90 transition transform hover:-translate-y-0.5 hover:shadow-lg hover:shadow-emerald-500/20">
+        <div class="mb-2 inline-flex h-9 w-9 items-center justify-center rounded-full bg-slate-900 border border-slate-700 group-hover:border-emerald-500">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path d="M12 2L2 7l10 5 10-5-10-5z" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M2 17l10 5 10-5M2 12l10 5 10-5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <span class="font-medium text-[11px]">NFC Pay</span>
+        <span class="text-[10px] text-slate-400 mt-0.5">Tap to pay</span>
+        <span class="text-[9px] text-emerald-400 mt-0.5">Demo</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Toast for NFC unavailable message -->
+  <div id="nfc-toast" class="fixed bottom-24 left-4 right-4 max-w-md mx-auto rounded-xl bg-slate-800 border border-red-500/40 px-4 py-3 shadow-xl z-50 hidden">
+    <p class="text-sm text-red-200">NFC is not available on this device.</p>
+    <button type="button" onclick="document.getElementById('nfc-toast').classList.add('hidden')" class="mt-2 text-xs text-emerald-400 hover:text-emerald-300">Dismiss</button>
+  </div>
+
+  <script>
+  // NFC Pay: on tap check support; navigate to NFC payment or show toast
+  (function() {
+    const nfcAction = document.getElementById('nfc-pay-action');
+    const nfcToast = document.getElementById('nfc-toast');
+    const nfcPaymentUrl = '{% url "nfc_payment" %}';
+
+    function nfcSupported() {
+      return ('NDEFReader' in window) || ('nfc' in navigator);
+    }
+
+    nfcAction.addEventListener('click', function(e) {
+      e.preventDefault();
+      if (nfcSupported()) {
+        window.location.href = nfcPaymentUrl;
+      } else {
+        if (nfcToast) {
+          nfcToast.classList.remove('hidden');
+          setTimeout(function() {
+            nfcToast.classList.add('hidden');
+          }, 5000);
+        }
+      }
+    });
+  })();
+  </script>
+
+  <!-- Recent history -->
+  <div class="space-y-3">
+    <div class="flex items-center justify-between">
+      <p class="text-xs font-medium text-slate-400">Recent Transactions</p>
+      <a href="{% url 'history' %}" class="text-[11px] text-emerald-400 hover:text-emerald-300">View all</a>
+    </div>
+    <div class="rounded-2xl bg-slate-800 border border-slate-700 p-3 space-y-2">
+      {% if transactions %}
+        {% for tx in transactions %}
+          <div class="flex items-center justify-between py-1.5">
+            <div>
+              <p class="text-xs text-slate-200">${{ tx.amount_usd|floatformat:2 }} → ₹{{ tx.amount_inr|floatformat:2 }}</p>
+              <p class="text-[10px] text-slate-500">{{ tx.created_at }}</p>
+            </div>
+            <p class="text-[11px] text-slate-400">@ {{ tx.exchange_rate_used|floatformat:4 }}</p>
+          </div>
+        {% endfor %}
+      {% else %}
+        <p class="text-xs text-slate-400">No transactions yet.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- Bottom nav -->
+<nav class="fixed inset-x-0 bottom-0">
+  <div class="max-w-md mx-auto px-4 pb-3">
+    <div class="rounded-t-2xl bg-slate-900/95 border-t border-slate-800 shadow-[0_-8px_30px_rgba(15,23,42,0.9)] backdrop-blur">
+      <div class="flex items-center justify-around py-2">
+        <a href="{% url 'dashboard' %}" class="flex flex-col items-center gap-0.5 text-[11px] {% if current == 'dashboard' %}text-emerald-400{% else %}text-slate-400{% endif %}">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path d="M4 10L12 4l8 6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M5 10v9h14v-9" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Home</span>
+        </a>
+        <a href="{% url 'history' %}" class="flex flex-col items-center gap-0.5 text-[11px] {% if current == 'history' %}text-emerald-400{% else %}text-slate-400{% endif %}">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path d="M12 8v5l3 2" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M12 21a9 9 0 1 0-9-9" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M3 5v4h4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>History</span>
+        </a>
+        <a href="{% url 'my_qr' %}" class="flex flex-col items-center gap-0.5 text-[11px] {% if current == 'my_qr' %}text-emerald-400{% else %}text-slate-400{% endif %}">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <rect x="4" y="4" width="6" height="6" rx="1.5" />
+            <rect x="14" y="4" width="6" height="6" rx="1.5" />
+            <rect x="4" y="14" width="6" height="6" rx="1.5" />
+            <path d="M14 16h6M17 14v6" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          <span>Your QR</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</nav>
+{% endwith %}
+{% endblock %}
+

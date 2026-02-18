@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}Profile - GlobeWallet{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto px-4 pt-6 pb-10 space-y-6">
+  <div class="flex items-center space-x-3">
+    <div class="h-10 w-10 rounded-full bg-gradient-to-br from-slate-500 to-slate-300 text-xs flex items-center justify-center font-semibold text-slate-900">
+      {{ request.user.username|first|upper }}
+    </div>
+    <div>
+      <p class="text-sm font-semibold text-slate-50">{{ request.user.username }}</p>
+      <p class="text-[11px] text-slate-400">{{ request.user.email }}</p>
+    </div>
+  </div>
+
+  <div class="rounded-2xl bg-slate-800 border border-slate-700 p-4 space-y-2">
+    <p class="text-xs font-medium text-slate-400 mb-1">Wallet details</p>
+    <p class="text-[11px] text-slate-400">Virtual UPI ID</p>
+    <p class="text-xs text-emerald-300 break-all">{{ wallet.virtual_upi_id }}</p>
+    <p class="text-[11px] text-slate-500 mt-2">
+      This profile page is a placeholder for additional KYC and settings screens.
+    </p>
+  </div>
+</div>
+{% endblock %}
+

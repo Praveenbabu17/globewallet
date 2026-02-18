@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% load form_extras %}
+
+{% block title %}Register - GlobeWallet{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto px-4 sm:px-6 lg:px-8 py-12">
+  <div class="rounded-2xl border border-slate-800 bg-slate-900/80 p-6 shadow-xl shadow-slate-900/80">
+    <h2 class="text-xl font-semibold text-slate-50 mb-1">Create your account</h2>
+    <p class="text-xs text-slate-400 mb-6">Start building your global travel wallet in minutes.</p>
+
+    <form method="post" class="space-y-4">
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+        <div class="rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-xs text-red-200">
+          {{ form.non_field_errors.0 }}
+        </div>
+      {% endif %}
+
+      <div>
+        <label class="block text-xs font-medium text-slate-300 mb-1" for="{{ form.username.id_for_label }}">Username</label>
+        {{ form.username|add_class:"w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent" }}
+        {% if form.username.errors %}
+          <p class="mt-1 text-xs text-red-400">{{ form.username.errors.0 }}</p>
+        {% endif %}
+      </div>
+
+      <div>
+        <label class="block text-xs font-medium text-slate-300 mb-1" for="{{ form.email.id_for_label }}">Email</label>
+        {{ form.email|add_class:"w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent" }}
+        {% if form.email.errors %}
+          <p class="mt-1 text-xs text-red-400">{{ form.email.errors.0 }}</p>
+        {% endif %}
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1" for="{{ form.password1.id_for_label }}">Password</label>
+          {{ form.password1|add_class:"w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent" }}
+          {% if form.password1.errors %}
+            <p class="mt-1 text-xs text-red-400">{{ form.password1.errors.0 }}</p>
+          {% endif %}
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1" for="{{ form.password2.id_for_label }}">Confirm</label>
+          {{ form.password2|add_class:"w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent" }}
+          {% if form.password2.errors %}
+            <p class="mt-1 text-xs text-red-400">{{ form.password2.errors.0 }}</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <button type="submit" class="w-full inline-flex items-center justify-center rounded-lg bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-slate-900 shadow-lg shadow-emerald-500/30 hover:bg-emerald-400">
+        Create account
+      </button>
+    </form>
+
+    <p class="mt-4 text-xs text-slate-400">
+      Already have an account?
+      <a href="{% url 'login' %}" class="text-emerald-400 hover:text-emerald-300 font-medium">Sign in</a>
+    </p>
+  </div>
+</div>
+{% endblock %}
+

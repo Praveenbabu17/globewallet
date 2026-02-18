@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+
+{% block title %}Scan QR - GlobeWallet{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto px-4 pt-6 pb-10 space-y-6">
+  <h1 class="text-lg font-semibold text-slate-50">Scan QR Code</h1>
+
+  <!-- Camera Scanner Section -->
+  <div class="rounded-2xl bg-slate-800 border border-slate-700 p-6 space-y-4">
+    <div id="camera-container" class="relative">
+      <video id="video" class="hidden w-full rounded-xl bg-slate-900 aspect-square object-cover"></video>
+      <canvas id="canvas" class="hidden"></canvas>
+      
+      <!-- Camera Placeholder -->
+      <div id="camera-placeholder" class="w-full rounded-xl bg-slate-900 aspect-square flex flex-col items-center justify-center border-2 border-dashed border-slate-700">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-slate-600 mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+        <p class="text-sm text-slate-400">Camera not active</p>
+      </div>
+    </div>
+
+    <!-- Camera Controls -->
+    <div class="flex gap-3">
+      <button
+        id="start-camera-btn"
+        class="flex-1 inline-flex items-center justify-center rounded-xl bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-slate-900 shadow-lg shadow-emerald-500/30 hover:bg-emerald-400 transition"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+        </svg>
+        Start Camera
+      </button>
+      <button
+        id="stop-camera-btn"
+        class="flex-1 inline-flex items-center justify-center rounded-xl border border-slate-700 bg-slate-800 px-4 py-2.5 text-sm font-semibold text-slate-100 hover:bg-slate-700 transition hidden"
+      >
+        Stop Camera
+      </button>
+    </div>
+
+    <!-- Permission Message -->
+    <div id="permission-message" class="hidden rounded-xl bg-yellow-500/10 border border-yellow-500/30 px-4 py-3">
+      <p class="text-xs text-yellow-300">Camera permission required</p>
+      <p class="text-[10px] text-slate-400 mt-1">Please allow camera access to scan QR codes.</p>
+    </div>
+  </div>
+
+  <!-- Demo QR Section -->
+  <div class="rounded-2xl bg-slate-800 border border-slate-700 p-6 space-y-4">
+    <div class="flex items-center justify-between">
+      <h2 class="text-sm font-semibold text-slate-100">Demo QR Code</h2>
+      <span class="rounded-full bg-emerald-500/10 border border-emerald-500/40 px-2 py-0.5 text-[10px] text-emerald-300">Test</span>
+    </div>
+    <p class="text-xs text-slate-400">
+      Use this sample QR code to test the payment flow. This is for demonstration purposes only.
+    </p>
+    
+    <!-- Demo QR Code Visual -->
+    <div class="flex justify-center">
+      <div class="w-48 h-48 rounded-xl bg-white p-4 flex items-center justify-center border-2 border-slate-700">
+        <div class="grid grid-cols-8 gap-0.5">
+          <!-- QR-like pattern squares -->
+          <div class="bg-slate-900"></div><div class="bg-slate-900"></div><div class="bg-slate-900"></div><div class="bg-slate-900"></div><div class="bg-slate-900"></div><div class="bg-white"></div><div class="bg-slate-900"></div><div class="bg-white"></div>
+          <div class="bg-slate-900"></div><div class="bg-white"></div><div class="bg-white"></div><div class="bg-slate-900"></div><div class="bg-white"></div><div class="bg-slate-900"></div><div class="bg-white"></div><div class="bg-slate-900"></div>
+          <div class="bg-slate-900"></div><div class="bg-white"></div><div class="bg-slate-900"></div><div class="bg-white"></div><div class="bg-slate-900"></div><div class="bg-white"></div><div class="bg-slate-900"></div><div class="bg-white"></div>
+          <div class="bg-slate-900"></div><div class="bg-slate-900"></div><div class="bg-slate-900"></div><div class="bg-slate-900"></div><div class="bg-white"></div><div class="bg-slate-900"></div><div class="bg-white"></div><div class="bg-slate-900"></div>
+          <div class="bg-white"></div><div class="bg-slate-900"></div><div class="bg-white"></div><div class="bg-slate-900"></div><div class="bg-white"></div><div class="bg-slate-900"></div><div class="bg-white"></div><div class="bg-slate-900"></div>
+          <div class="bg-slate-900"></div><div class="bg-white"></div><div class="bg-slate-900"></div><div class="bg-white"></div><div class="bg-slate-900"></div><div class="bg-white"></div><div class="bg-slate-900"></div><div class="bg-white"></div>
+          <div class="bg-white"></div><div class="bg-slate-900"></div><div class="bg-white"></div><div class="bg-slate-900"></div><div class="bg-white"></div><div class="bg-slate-900"></div><div class="bg-white"></div><div class="bg-slate-900"></div>
+          <div class="bg-slate-900"></div><div class="bg-white"></div><div class="bg-slate-900"></div><div class="bg-white"></div><div class="bg-slate-900"></div><div class="bg-white"></div><div class="bg-slate-900"></div><div class="bg-white"></div>
+        </div>
+      </div>
+    </div>
+
+    <button
+      id="use-demo-qr-btn"
+      class="w-full inline-flex items-center justify-center rounded-xl bg-slate-700 border border-slate-600 px-4 py-2.5 text-sm font-semibold text-slate-100 hover:bg-slate-600 transition"
+    >
+      Use Demo QR Code
+    </button>
+  </div>
+</div>
+
+<script>
+(function() {
+  const video = document.getElementById('video');
+  const canvas = document.getElementById('canvas');
+  const cameraPlaceholder = document.getElementById('camera-placeholder');
+  const startCameraBtn = document.getElementById('start-camera-btn');
+  const stopCameraBtn = document.getElementById('stop-camera-btn');
+  const permissionMessage = document.getElementById('permission-message');
+  let stream = null;
+
+  // Start camera
+  startCameraBtn.addEventListener('click', async function() {
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ 
+        video: { facingMode: 'environment' } // Use back camera on mobile
+      });
+      
+      video.srcObject = stream;
+      video.play();
+      video.classList.remove('hidden');
+      cameraPlaceholder.classList.add('hidden');
+      startCameraBtn.classList.add('hidden');
+      stopCameraBtn.classList.remove('hidden');
+      permissionMessage.classList.add('hidden');
+      
+      // Start QR scanning (simplified - in production, use a library like jsQR)
+      scanQR();
+    } catch (err) {
+      console.error('Camera error:', err);
+      permissionMessage.classList.remove('hidden');
+      if (err.name === 'NotAllowedError') {
+        permissionMessage.querySelector('p').textContent = 'Camera permission denied. Please enable camera access in your browser settings.';
+      }
+    }
+  });
+
+  // Stop camera
+  stopCameraBtn.addEventListener('click', function() {
+    if (stream) {
+      stream.getTracks().forEach(track => track.stop());
+      stream = null;
+    }
+    video.classList.add('hidden');
+    cameraPlaceholder.classList.remove('hidden');
+    startCameraBtn.classList.remove('hidden');
+    stopCameraBtn.classList.add('hidden');
+  });
+
+  // Simple QR scanning simulation (in production, use jsQR or similar)
+  function scanQR() {
+    // This is a placeholder - in production, integrate a QR scanning library
+    // For now, we'll simulate scanning after a delay
+    setTimeout(() => {
+      // Simulate QR scan result
+      const demoQRData = {
+        amount: '500',
+        recipient: 'Demo Merchant'
+      };
+      handleQRScan(demoQRData);
+    }, 2000);
+  }
+
+  // Handle QR scan result
+  function handleQRScan(data) {
+    const params = new URLSearchParams({
+      amount: data.amount || '0',
+      recipient: data.recipient || 'QR Payment'
+    });
+    window.location.href = `{% url 'payment' %}?${params.toString()}`;
+  }
+
+  // Demo QR button
+  document.getElementById('use-demo-qr-btn').addEventListener('click', function() {
+    handleQRScan({
+      amount: '1000',
+      recipient: 'Demo Merchant (Test QR)'
+    });
+  });
+})();
+</script>
+{% endblock %}

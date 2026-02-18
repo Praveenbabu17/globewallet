@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+
+{% block title %}Payment - GlobeWallet{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto px-4 pt-6 pb-10 space-y-6">
+  <div class="flex items-center justify-between">
+    <h1 class="text-lg font-semibold text-slate-50">Make Payment</h1>
+    <a href="{% url 'dashboard' %}" class="text-slate-400 hover:text-slate-300">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+      </svg>
+    </a>
+  </div>
+
+  {% if recipient %}
+  <div class="rounded-xl bg-slate-800 border border-slate-700 px-4 py-3">
+    <p class="text-xs text-slate-400 mb-1">Paying to</p>
+    <p class="text-sm font-medium text-slate-100">{{ recipient }}</p>
+  </div>
+  {% endif %}
+
+  <!-- Amount Input Section -->
+  <div class="rounded-2xl bg-slate-800 border border-slate-700 px-5 py-6 space-y-4">
+    <div>
+      <label class="block text-xs font-medium text-slate-300 mb-2">Amount (INR)</label>
+      <div class="relative">
+        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-lg text-slate-400">₹</span>
+        <input
+          type="number"
+          id="amount-inr"
+          min="0"
+          step="0.01"
+          value="{{ initial_amount }}"
+          class="w-full pl-8 pr-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-lg font-semibold text-slate-50 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
+          placeholder="0.00"
+        />
+      </div>
+    </div>
+
+    <!-- Amount Slider -->
+    <div class="space-y-2">
+      <input
+        type="range"
+        id="amount-slider"
+        min="0"
+        max="100000"
+        step="100"
+        value="{{ initial_amount }}"
+        class="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-emerald-500"
+      />
+      <div class="flex justify-between text-[10px] text-slate-500">
+        <span>₹0</span>
+        <span>₹50,000</span>
+        <span>₹1,00,000</span>
+      </div>
+    </div>
+
+    <!-- Live Spend Calculator -->
+    <div id="usd-conversion" class="rounded-xl bg-slate-900/60 border border-slate-700 px-4 py-3 space-y-1 {% if not exchange_rate or initial_amount <= 0 %}hidden{% endif %}">
+      <div class="flex items-baseline justify-between">
+        <p class="text-xs text-slate-400">Estimated USD</p>
+        <p id="usd-amount" class="text-xl font-semibold text-emerald-400">≈ $0.00 USD</p>
+      </div>
+      {% if exchange_rate %}
+      <p class="text-[10px] text-slate-500">Rate: 1 USD = ₹{{ exchange_rate|floatformat:4 }} INR</p>
+      {% endif %}
+      <p class="text-[10px] text-slate-500 italic">Estimated amount. Final value may vary slightly.</p>
+    </div>
+
+    <!-- Rate Unavailable Message -->
+    <div id="rate-unavailable" class="rounded-xl bg-slate-900/60 border border-red-500/30 px-4 py-3 {% if exchange_rate %}hidden{% endif %}">
+      <p class="text-xs text-red-300">Rate unavailable</p>
+      <p class="text-[10px] text-slate-500 mt-1">Unable to fetch live exchange rate. Please try again later.</p>
+    </div>
+  </div>
+
+  <!-- Action Buttons -->
+  <div class="space-y-3">
+    <button
+      type="button"
+      id="pay-button"
+      class="w-full inline-flex items-center justify-center rounded-xl bg-emerald-500 px-4 py-3 text-sm font-semibold text-slate-900 shadow-lg shadow-emerald-500/30 hover:bg-emerald-400 transition transform hover:-translate-y-0.5 disabled:opacity-40 disabled:cursor-not-allowed"
+      disabled
+    >
+      Proceed to Payment
+    </button>
+    <button
+      type="button"
+      onclick="window.history.back()"
+      class="w-full inline-flex items-center justify-center rounded-xl border border-slate-700 bg-slate-800 px-4 py-3 text-sm font-semibold text-slate-100 hover:bg-slate-700 transition"
+    >
+      Cancel
+    </button>
+  </div>
+</div>
+
+<script>
+(function() {
+  const amountInput = document.getElementById('amount-inr');
+  const amountSlider = document.getElementById('amount-slider');
+  const usdConversion = document.getElementById('usd-conversion');
+  const usdAmount = document.getElementById('usd-amount');
+  const rateUnavailable = document.getElementById('rate-unavailable');
+  const payButton = document.getElementById('pay-button');
+  
+  const exchangeRate = {% if exchange_rate %}{{ exchange_rate }}{% else %}null{% endif %};
+  
+  function updateUSDConversion() {
+    const inrValue = parseFloat(amountInput.value) || 0;
+    
+    // Sync slider and input
+    amountSlider.value = inrValue;
+    
+    // Update USD conversion
+    if (exchangeRate && inrValue > 0) {
+      const usdValue = inrValue / exchangeRate;
+      usdAmount.textContent = `≈ $${usdValue.toFixed(2)} USD`;
+      usdConversion.classList.remove('hidden');
+      rateUnavailable.classList.add('hidden');
+      payButton.disabled = false;
+    } else if (!exchangeRate) {
+      usdConversion.classList.add('hidden');
+      rateUnavailable.classList.remove('hidden');
+      payButton.disabled = true;
+    } else {
+      usdConversion.classList.add('hidden');
+      rateUnavailable.classList.add('hidden');
+      payButton.disabled = inrValue <= 0;
+    }
+  }
+  
+  // Sync input and slider
+  amountInput.addEventListener('input', function() {
+    const value = parseFloat(this.value) || 0;
+    if (value > 100000) {
+      this.value = 100000;
+      amountSlider.value = 100000;
+    } else {
+      amountSlider.value = value;
+    }
+    updateUSDConversion();
+  });
+  
+  amountSlider.addEventListener('input', function() {
+    amountInput.value = this.value;
+    updateUSDConversion();
+  });
+  
+  // Initial update
+  updateUSDConversion();
+  
+  // Pay button handler (placeholder - can be extended for actual payment flow)
+  payButton.addEventListener('click', function() {
+    const amount = parseFloat(amountInput.value);
+    if (amount > 0 && exchangeRate) {
+      // This is a demo - in production, this would trigger actual payment processing
+      alert(`Demo Payment: ₹${amount.toFixed(2)} INR (≈ $${(amount / exchangeRate).toFixed(2)} USD)`);
+    }
+  });
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,253 @@
+{% extends "base.html" %}
+
+{% block title %}NFC Payment - GlobeWallet{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto px-4 pt-6 pb-10 space-y-6">
+  <div class="flex items-center justify-between">
+    <h1 class="text-lg font-semibold text-slate-50">NFC Payment</h1>
+    <a href="{% url 'dashboard' %}" class="text-slate-400 hover:text-slate-300">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+      </svg>
+    </a>
+  </div>
+
+  <!-- Demo Mode Badge -->
+  <div class="rounded-xl bg-emerald-500/10 border border-emerald-500/40 px-4 py-2 flex items-center justify-center">
+    <span class="h-2 w-2 rounded-full bg-emerald-400 mr-2"></span>
+    <p class="text-xs text-emerald-300">Demo Mode - NFC simulation only</p>
+  </div>
+
+  <!-- NFC Instructions -->
+  <div class="rounded-2xl bg-slate-800 border border-slate-700 p-6 flex flex-col items-center space-y-4">
+    <div class="h-20 w-20 rounded-full bg-emerald-500/10 border-2 border-emerald-500/40 flex items-center justify-center">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-emerald-400 animate-pulse" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path d="M12 2L2 7l10 5 10-5-10-5z" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M2 17l10 5 10-5M2 12l10 5 10-5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div class="text-center space-y-2">
+      <p class="text-sm font-semibold text-slate-100">Tap your phone on the NFC terminal to pay</p>
+      <p class="text-xs text-slate-400">Hold your device near the payment terminal</p>
+    </div>
+    <div id="nfc-status" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-4 py-3 text-center">
+      <p class="text-xs text-slate-400">Waiting for NFC tap...</p>
+    </div>
+  </div>
+
+  <!-- Amount Input Section -->
+  <div class="rounded-2xl bg-slate-800 border border-slate-700 px-5 py-6 space-y-4">
+    <div>
+      <label class="block text-xs font-medium text-slate-300 mb-2">Amount (INR)</label>
+      <div class="relative">
+        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-lg text-slate-400">₹</span>
+        <input
+          type="number"
+          id="amount-inr"
+          min="0"
+          step="0.01"
+          value="{{ initial_amount }}"
+          class="w-full pl-8 pr-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-lg font-semibold text-slate-50 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
+          placeholder="0.00"
+        />
+      </div>
+    </div>
+
+    <!-- Amount Slider -->
+    <div class="space-y-2">
+      <input
+        type="range"
+        id="amount-slider"
+        min="0"
+        max="100000"
+        step="100"
+        value="{{ initial_amount }}"
+        class="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-emerald-500"
+      />
+      <div class="flex justify-between text-[10px] text-slate-500">
+        <span>₹0</span>
+        <span>₹50,000</span>
+        <span>₹1,00,000</span>
+      </div>
+    </div>
+
+    <!-- Live Spend Calculator -->
+    <div id="usd-conversion" class="rounded-xl bg-slate-900/60 border border-slate-700 px-4 py-3 space-y-1 {% if not exchange_rate or initial_amount <= 0 %}hidden{% endif %}">
+      <div class="flex items-baseline justify-between">
+        <p class="text-xs text-slate-400">Estimated USD</p>
+        <p id="usd-amount" class="text-xl font-semibold text-emerald-400">≈ $0.00 USD</p>
+      </div>
+      {% if exchange_rate %}
+      <p class="text-[10px] text-slate-500">Rate: 1 USD = ₹{{ exchange_rate|floatformat:4 }} INR</p>
+      {% endif %}
+      <p class="text-[10px] text-slate-500 italic">Estimated amount. Final value may vary slightly.</p>
+    </div>
+
+    <!-- Rate Unavailable Message -->
+    <div id="rate-unavailable" class="rounded-xl bg-slate-900/60 border border-red-500/30 px-4 py-3 {% if exchange_rate %}hidden{% endif %}">
+      <p class="text-xs text-red-300">Rate unavailable</p>
+      <p class="text-[10px] text-slate-500 mt-1">Unable to fetch live exchange rate. Please try again later.</p>
+    </div>
+  </div>
+
+  <!-- Action Buttons -->
+  <div class="space-y-3">
+    <button
+      type="button"
+      id="simulate-nfc-btn"
+      class="w-full inline-flex items-center justify-center rounded-xl bg-emerald-500 px-4 py-3 text-sm font-semibold text-slate-900 shadow-lg shadow-emerald-500/30 hover:bg-emerald-400 transition transform hover:-translate-y-0.5 disabled:opacity-40 disabled:cursor-not-allowed"
+      disabled
+    >
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path d="M12 2L2 7l10 5 10-5-10-5z" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M2 17l10 5 10-5M2 12l10 5 10-5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      Simulate NFC Tap (Demo)
+    </button>
+    <button
+      type="button"
+      onclick="window.history.back()"
+      class="w-full inline-flex items-center justify-center rounded-xl border border-slate-700 bg-slate-800 px-4 py-3 text-sm font-semibold text-slate-100 hover:bg-slate-700 transition"
+    >
+      Cancel
+    </button>
+  </div>
+</div>
+
+<script>
+(function() {
+  const amountInput = document.getElementById('amount-inr');
+  const amountSlider = document.getElementById('amount-slider');
+  const usdConversion = document.getElementById('usd-conversion');
+  const usdAmount = document.getElementById('usd-amount');
+  const rateUnavailable = document.getElementById('rate-unavailable');
+  const simulateNfcBtn = document.getElementById('simulate-nfc-btn');
+  const nfcStatus = document.getElementById('nfc-status');
+  
+  const exchangeRate = {% if exchange_rate %}{{ exchange_rate }}{% else %}null{% endif %};
+  let nfcReader = null;
+  
+  // Check NFC availability
+  function checkNFCAvailability() {
+    if (!('NDEFReader' in window)) {
+      nfcStatus.innerHTML = '<p class="text-xs text-red-300">NFC is not available on this device.</p>';
+      simulateNfcBtn.disabled = false;
+      simulateNfcBtn.textContent = 'Simulate NFC Tap (Demo)';
+      return false;
+    }
+    return true;
+  }
+  
+  // Initialize NFC (demo-safe)
+  function initNFC() {
+    if (!checkNFCAvailability()) return;
+    
+    try {
+      nfcReader = new NDEFReader();
+      
+      nfcReader.addEventListener('reading', event => {
+        nfcStatus.innerHTML = '<p class="text-xs text-emerald-300">NFC tag detected! Processing payment...</p>';
+        setTimeout(() => {
+          processPayment();
+        }, 1000);
+      });
+      
+      nfcReader.addEventListener('readingerror', () => {
+        nfcStatus.innerHTML = '<p class="text-xs text-yellow-300">NFC reading error. Please try again.</p>';
+      });
+    } catch (err) {
+      console.log('NFC initialization:', err);
+      nfcStatus.innerHTML = '<p class="text-xs text-slate-400">NFC simulation mode active</p>';
+    }
+  }
+  
+  // Start NFC scanning (demo-safe)
+  function startNFCScan() {
+    if (nfcReader) {
+      try {
+        nfcReader.scan().then(() => {
+          nfcStatus.innerHTML = '<p class="text-xs text-emerald-300">NFC scanning active. Tap your device...</p>';
+        }).catch(err => {
+          console.log('NFC scan error:', err);
+          nfcStatus.innerHTML = '<p class="text-xs text-slate-400">NFC simulation mode active</p>';
+        });
+      } catch (err) {
+        console.log('NFC scan:', err);
+      }
+    }
+  }
+  
+  // Simulate NFC payment (demo)
+  function processPayment() {
+    const amount = parseFloat(amountInput.value) || 0;
+    if (amount > 0 && exchangeRate) {
+      const usd = amount / exchangeRate;
+      alert(`Demo NFC Payment Successful!\n\nAmount: ₹${amount.toFixed(2)} INR\n≈ $${usd.toFixed(2)} USD\n\nThis is a simulation. No real transaction occurred.`);
+      window.location.href = '{% url "dashboard" %}';
+    }
+  }
+  
+  // Update USD conversion
+  function updateUSDConversion() {
+    const inrValue = parseFloat(amountInput.value) || 0;
+    amountSlider.value = inrValue;
+    
+    if (exchangeRate && inrValue > 0) {
+      const usdValue = inrValue / exchangeRate;
+      usdAmount.textContent = `≈ $${usdValue.toFixed(2)} USD`;
+      usdConversion.classList.remove('hidden');
+      rateUnavailable.classList.add('hidden');
+      simulateNfcBtn.disabled = false;
+    } else if (!exchangeRate) {
+      usdConversion.classList.add('hidden');
+      rateUnavailable.classList.remove('hidden');
+      simulateNfcBtn.disabled = true;
+    } else {
+      usdConversion.classList.add('hidden');
+      rateUnavailable.classList.add('hidden');
+      simulateNfcBtn.disabled = inrValue <= 0;
+    }
+  }
+  
+  // Sync input and slider
+  amountInput.addEventListener('input', function() {
+    const value = parseFloat(this.value) || 0;
+    if (value > 100000) {
+      this.value = 100000;
+      amountSlider.value = 100000;
+    } else {
+      amountSlider.value = value;
+    }
+    updateUSDConversion();
+  });
+  
+  amountSlider.addEventListener('input', function() {
+    amountInput.value = this.value;
+    updateUSDConversion();
+  });
+  
+  // Simulate NFC button
+  simulateNfcBtn.addEventListener('click', function() {
+    const amount = parseFloat(amountInput.value) || 0;
+    if (amount > 0) {
+      nfcStatus.innerHTML = '<p class="text-xs text-emerald-300">Simulating NFC tap...</p>';
+      setTimeout(() => {
+        processPayment();
+      }, 1500);
+    }
+  });
+  
+  // Initialize
+  initNFC();
+  updateUSDConversion();
+  
+  // Auto-start NFC scan if available
+  setTimeout(() => {
+    if (checkNFCAvailability()) {
+      startNFCScan();
+    }
+  }, 500);
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% load form_extras %}
+
+{% block title %}Login - GlobeWallet{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto px-4 sm:px-6 lg:px-8 py-12">
+  <div class="rounded-2xl border border-slate-800 bg-slate-900/80 p-6 shadow-xl shadow-slate-900/80">
+    <h2 class="text-xl font-semibold text-slate-50 mb-1">Welcome back</h2>
+    <p class="text-xs text-slate-400 mb-6">Log in to access your travel wallet.</p>
+
+    <form method="post" class="space-y-4">
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+        <div class="rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-xs text-red-200">
+          {{ form.non_field_errors.0 }}
+        </div>
+      {% endif %}
+
+      <div>
+        <label class="block text-xs font-medium text-slate-300 mb-1" for="{{ form.username.id_for_label }}">Username</label>
+        {{ form.username|add_class:"w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent" }}
+        {% if form.username.errors %}
+          <p class="mt-1 text-xs text-red-400">{{ form.username.errors.0 }}</p>
+        {% endif %}
+      </div>
+
+      <div>
+        <label class="block text-xs font-medium text-slate-300 mb-1" for="{{ form.password.id_for_label }}">Password</label>
+        {{ form.password|add_class:"w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent" }}
+        {% if form.password.errors %}
+          <p class="mt-1 text-xs text-red-400">{{ form.password.errors.0 }}</p>
+        {% endif %}
+      </div>
+
+      <button type="submit" class="w-full inline-flex items-center justify-center rounded-lg bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-slate-900 shadow-lg shadow-emerald-500/30 hover:bg-emerald-400">
+        Login
+      </button>
+    </form>
+
+    <p class="mt-4 text-xs text-slate-400">
+      New here?
+      <a href="{% url 'register' %}" class="text-emerald-400 hover:text-emerald-300 font-medium">Create an account</a>
+    </p>
+  </div>
+</div>
+{% endblock %}
+
